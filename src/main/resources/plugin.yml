@@ -1,0 +1,18 @@
+name: DJE
+version: '${version}'
+main: dev.ferronatin.dje.DJEPlugin
+api-version: '1.21'
+description: Framework de display entities animadas (com suporte a Bedrock) para os plugins da agência.
+authors: [ferronatin]
+softdepend: [Geyser-Spigot, floodgate]
+
+commands:
+  dje:
+    description: DJE - status, Bedrock e demonstração
+    usage: /dje <status|bedrock|demo|reload>
+    permission: dje.admin
+
+permissions:
+  dje.admin:
+    description: Comandos do DJE
+    default: op

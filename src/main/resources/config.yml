@@ -1,0 +1,29 @@
+# ==============================
+#          DJE - Config
+# ==============================
+# O DJE é uma biblioteca: sozinho ele não faz nada no servidor.
+# Os plugins que dependem dele usam a API para criar e animar displays.
+
+# Mostra no console quando um plugin se registra/desliga no DJE
+debug: false
+
+animacao:
+  # De quantos em quantos ticks as animações com easing mandam uma pose nova.
+  # 1 = mais liso e mais pacotes; 2 = padrão (o cliente interpola o meio)
+  passo-ticks: 2
+
+blocos-temporarios:
+  # De quantos em quantos ticks o DJE confere se algum bloco já deve voltar
+  intervalo-ticks: 10
+
+# Motor Bedrock (DBE) embutido. Só liga se o Geyser-Spigot estiver no servidor.
+# Ele atua nas entidades criadas pelo DJE (tag "dje"):
+#  - pixels (text displays de cor) viram formas nativas do Bedrock, sem deformar
+#  - shulkers de colisão ganham o tamanho certo no cliente Bedrock
+bedrock:
+  ligado: true
+  # full | mobile | balanced | quality | off
+  pixels-modo: full
+  # exact | scaled | server | legacy | off
+  colisao-modo: exact
+  poll-ticks: 5
