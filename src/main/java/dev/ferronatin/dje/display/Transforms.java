@@ -92,6 +92,29 @@ public final class Transforms {
     public static void apply(Display display, Matrix4f matrix, int ticks) {
         display.setInterpolationDelay(0);
         display.setInterpolationDuration(Math.max(0, ticks));
-        display.setTransformationMatrix(matrix);
+        org.bukkit.util.Transformation fast = decompose(matrix);
+        if (fast != null) display.setTransformation(fast);
+        else display.setTransformationMatrix(matrix);
+    }
+
+    /**
+     * Separa a matriz em translação + rotação + escala sem o SVD do jogo (que é lento), quando ela é
+     * só giro e escala nos eixos (o caso de quase tudo no DJE). Devolve null se tiver cisalhamento.
+     */
+    public static org.bukkit.util.Transformation decompose(Matrix4f m) {
+        Vector3f c0 = new Vector3f(m.m00(), m.m01(), m.m02());
+        Vector3f c1 = new Vector3f(m.m10(), m.m11(), m.m12());
+        Vector3f c2 = new Vector3f(m.m20(), m.m21(), m.m22());
+        float sx = c0.length(), sy = c1.length(), sz = c2.length();
+        if (sx < 1e-7f || sy < 1e-7f || sz < 1e-7f) return null;
+        c0.div(sx); c1.div(sy); c2.div(sz);
+        // colunas precisam ser perpendiculares (sem cisalhamento)
+        if (Math.abs(c0.dot(c1)) > 1e-3f || Math.abs(c0.dot(c2)) > 1e-3f || Math.abs(c1.dot(c2)) > 1e-3f) return null;
+        // base espelhada (determinante negativo): inverte um eixo da escala
+        if (new Vector3f(c0).cross(c1).dot(c2) < 0) { c2.negate(); sz = -sz; }
+        org.joml.Matrix3f r = new org.joml.Matrix3f(c0, c1, c2);
+        Quaternionf q = new Quaternionf().setFromNormalized(r);
+        return new org.bukkit.util.Transformation(
+                new Vector3f(m.m30(), m.m31(), m.m32()), q, new Vector3f(sx, sy, sz), new Quaternionf());
     }
 }

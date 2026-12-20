@@ -35,7 +35,7 @@ dependencies {
 }
 ```
 
-Também dá para usar localmente: rode `./gradlew publishToMavenLocal` aqui, coloque `mavenLocal()` no seu projeto e declare `compileOnly("dev.ferronatin:dje:0.2.0")`.
+Também dá para usar localmente: rode `./gradlew publishToMavenLocal` aqui, coloque `mavenLocal()` no seu projeto e declare `compileOnly("dev.ferronatin:dje:0.3.0")`.
 
 ```java
 public final class MeuPlugin extends JavaPlugin {
@@ -168,6 +168,37 @@ dje.bedrock().onlyBedrock(alternativa);  // só Bedrock vê
 - **Limite importante:** o Geyser **não desenha BlockDisplay/ItemDisplay** no Bedrock. Para quem joga no Bedrock, use pixels, que o DBE desenha, ou dê uma alternativa com `onlyBedrock` e `isBedrock`.
 - **Convivência:** o DJE e o DE Studio podem rodar no mesmo servidor. Cada motor só mexe nas entidades da própria tag (`dje` / `destudio`).
 
+### Modelos do Blockbench: `dje.loadModel` + `dje.spawnModel`
+
+O DJE lê o `.bbmodel` direto, com a textura embutida, os grupos e as **animações do Blockbench**. Não precisa passar pelo DE Studio.
+
+```java
+BakedModel rena = dje.loadModel(new File(getDataFolder(), "rena.bbmodel"),
+        BakeOptions.of().mode(BakeOptions.Mode.CORES).scale(0.4f).fullBright(true));
+
+ModelInstance m = dje.spawnModel(rena, local, 150, pronto -> pronto.play("walk", true));
+m.pose(Pose.identity().rotateY(yaw), 0);     // gira o modelo inteiro
+m.moveTo(outroLugar, 3);                      // move tudo com 1 pacote por veículo, liso
+m.select("tampa", p -> p.from()[1] >= 7);     // grupo de peças por regra
+m.posePart("tampa", Pose.identity().translate(0, 1, 0), 10);
+m.addExtra(display, matriz, "paraquedas");    // peças suas presas ao modelo
+m.removePart("paraquedas");
+```
+
+| Modo | Uma peça por | Bedrock | Quando usar |
+|---|---|---|---|
+| `CORES` | face, com a cor que mais aparece nela | ✅ (DBE) | Padrão; bom equilíbrio |
+| `DETALHE` | célula de uma grade de até N×N por face, juntando vizinhos de mesma cor | ✅ (DBE) | Modelos pequenos de perto |
+| `BLOCOS` | cubo, usando o bloco de cor mais parecida | ❌ | O mais leve |
+
+- **Faces escondidas:** faces entre cubos encostados não viram entidade.
+- **Cores:** `quantize(n)` arredonda as cores, o que junta mais peças. `colorFilter` recolore o modelo (`BakeOptions.hueShift(120)`, `BakeOptions.tint(0xFFC21A)`).
+- **Peças por veículo:** cada veículo leva no máximo 64 peças. O jogo procura cada passageiro numa lista, então um veículo com milhares de peças custa caro: no teste, o trenó com 3.000 peças caiu de ~50 ms para ~8 ms por tick.
+- **Animações:** rotação, posição e escala por osso, com interpolação linear, catmullrom e step, nos modos loop, once e hold. Use `animationStep(n)` para mandar uma pose a cada n ticks; o cliente interpola o meio.
+- **Limites:** não lê malhas livres (mesh) nem expressões molang.
+
+**Desempenho:** ao aplicar matrizes, o DJE separa giro e escala sozinho (`Transforms.decompose`) e só usa o SVD lento do jogo quando a matriz tem cisalhamento.
+
 ### Utilidades comuns (`dev.ferronatin.dje.util`)
 
 Coisas que todo plugin da agência repete:
@@ -206,6 +237,7 @@ dev.ferronatin.dje
 ├── interact/  Hitbox, HitboxRegistry
 ├── block/     BlockScan, TempBlocks
 ├── camera/    CameraPath, Cinematics
+├── model/     BBModel, ModelBaker, BakeOptions, BakedModel, ModelInstance
 ├── bedrock/   Bedrock (fachada) + motor DBE (BedrockBridge, PixelEngine, GeyserWire, ...)
 └── util/      Keys
 ```

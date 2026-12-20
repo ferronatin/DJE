@@ -162,6 +162,31 @@ public final class DJEContext {
 
     public Animator animator() { return animator; }
 
+    // ============================================================== modelos
+
+    /** Lê um .bbmodel do Blockbench e converte em peças (veja {@link dev.ferronatin.dje.model.BakeOptions}). */
+    public dev.ferronatin.dje.model.BakedModel loadModel(java.io.File file, dev.ferronatin.dje.model.BakeOptions options) throws java.io.IOException {
+        return dev.ferronatin.dje.model.ModelBaker.bake(dev.ferronatin.dje.model.BBModel.load(file), options);
+    }
+
+    /** Lê um .bbmodel de dentro do jar do seu plugin (ex.: "modelos/presente.bbmodel"). */
+    public dev.ferronatin.dje.model.BakedModel loadModel(String resource, dev.ferronatin.dje.model.BakeOptions options) throws java.io.IOException {
+        try (java.io.InputStream in = owner.getResource(resource)) {
+            if (in == null) throw new java.io.FileNotFoundException(resource);
+            return dev.ferronatin.dje.model.ModelBaker.bake(dev.ferronatin.dje.model.BBModel.load(in, resource), options);
+        }
+    }
+
+    /**
+     * Coloca um modelo no mundo, criando {@code perTick} peças por tick (0 = tudo de uma vez).
+     * {@code onReady} roda quando todas as peças existem (pode ser null).
+     */
+    public dev.ferronatin.dje.model.ModelInstance spawnModel(dev.ferronatin.dje.model.BakedModel model, Location at, int perTick,
+                                                             java.util.function.Consumer<dev.ferronatin.dje.model.ModelInstance> onReady) {
+        ensureOpen();
+        return dev.ferronatin.dje.model.ModelInstance.spawn(this, model, at, perTick, onReady);
+    }
+
     // ================================================================ cliques
 
     /** Área clicável invisível com o centro da base em {@code at}. */

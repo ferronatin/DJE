@@ -72,4 +72,22 @@ class MathTest {
         near(1, max.x);
         near(1, max.y);
     }
+
+    @Test
+    void fastDecomposeMatchesMatrix() {
+        java.util.Random rnd = new java.util.Random(7);
+        for (int i = 0; i < 200; i++) {
+            Matrix4f m = new Matrix4f().translate(rnd.nextFloat() * 4, rnd.nextFloat() * 4, rnd.nextFloat() * 4)
+                    .rotateZ(rnd.nextFloat() * 6).rotateY(rnd.nextFloat() * 6).rotateX(rnd.nextFloat() * 6)
+                    .scale(0.1f + rnd.nextFloat() * 3, 0.1f + rnd.nextFloat() * 3, i % 5 == 0 ? -0.5f : 0.1f + rnd.nextFloat() * 3);
+            org.bukkit.util.Transformation t = Transforms.decompose(m);
+            assertNotNull(t);
+            Matrix4f back = new Matrix4f().translate(t.getTranslation()).rotate(t.getLeftRotation()).scale(t.getScale()).rotate(t.getRightRotation());
+            Vector3f p = new Vector3f(rnd.nextFloat(), rnd.nextFloat(), rnd.nextFloat());
+            assertTrue(m.transformPosition(new Vector3f(p)).distance(back.transformPosition(new Vector3f(p))) < 1e-3f, "i=" + i);
+        }
+        // cisalhamento: não dá para separar, usa o caminho do jogo
+        Matrix4f shear = new Matrix4f(1, 0, 0, 0, 0.5f, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+        assertNull(Transforms.decompose(shear));
+    }
 }
