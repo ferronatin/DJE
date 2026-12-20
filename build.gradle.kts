@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "dev.ferronatin"
-version = "0.1.0"
+version = "0.2.0"
 
 repositories {
     mavenCentral()
@@ -50,7 +50,7 @@ tasks.jar {
     archiveFileName.set("DJE-${project.version}.jar")
 }
 
-// ./gradlew publishToMavenLocal  ->  os plugins da agência usam  compileOnly("dev.ferronatin:dje:0.1.0")
+// ./gradlew publishToMavenLocal  ->  os plugins da agência usam  compileOnly("dev.ferronatin:dje:0.2.0")
 publishing {
     publications {
         create<MavenPublication>("maven") {

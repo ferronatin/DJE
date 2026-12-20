@@ -82,12 +82,20 @@ public final class TempBlocks {
      * @param onRestore roda quando o bloco volta (partícula, som...); pode ser null
      */
     public void set(String owner, Block block, BlockData temporary, long ticks, Consumer<Block> onRestore) {
+        set(owner, block, temporary, null, ticks, onRestore);
+    }
+
+    /**
+     * Igual ao outro, mas diz qual é o bloco original (útil quando o bloco já foi
+     * quebrado, por exemplo dentro de um BlockBreakEvent, e no mundo só tem ar).
+     */
+    public void set(String owner, Block block, BlockData temporary, BlockData original, long ticks, Consumer<Block> onRestore) {
         String k = Entry.key(block.getWorld().getName(), block.getX(), block.getY(), block.getZ());
         long at = System.currentTimeMillis() + ticks * 50L;
         Entry e = entries.get(k);
         if (e == null) {
             e = new Entry(owner, block.getWorld().getName(), block.getX(), block.getY(), block.getZ(),
-                    block.getBlockData().getAsString(), at);
+                    (original != null ? original : block.getBlockData()).getAsString(), at);
             entries.put(k, e);
         } else {
             e.restoreAt = at;
@@ -127,6 +135,32 @@ public final class TempBlocks {
             n++;
         }
         if (n > 0) dirty = true;
+        return n;
+    }
+
+    /** Devolve agora os blocos de um dono que passam no filtro (ex.: os de uma região). */
+    public int restoreWhere(String owner, java.util.function.Predicate<org.bukkit.Location> filter) {
+        int n = 0;
+        for (Entry e : new ArrayList<>(entries.values())) {
+            if (owner != null && !owner.equals(e.owner)) continue;
+            World w = Bukkit.getWorld(e.world);
+            if (w == null || !filter.test(new org.bukkit.Location(w, e.x, e.y, e.z))) continue;
+            entries.remove(e.key());
+            apply(e);
+            n++;
+        }
+        if (n > 0) dirty = true;
+        return n;
+    }
+
+    /** Quantos blocos de um dono passam no filtro. */
+    public int countWhere(String owner, java.util.function.Predicate<org.bukkit.Location> filter) {
+        int n = 0;
+        for (Entry e : entries.values()) {
+            if (owner != null && !owner.equals(e.owner)) continue;
+            World w = Bukkit.getWorld(e.world);
+            if (w != null && filter.test(new org.bukkit.Location(w, e.x, e.y, e.z))) n++;
+        }
         return n;
     }
 

@@ -35,7 +35,7 @@ dependencies {
 }
 ```
 
-Também dá para usar localmente: rode `./gradlew publishToMavenLocal` aqui, coloque `mavenLocal()` no seu projeto e declare `compileOnly("dev.ferronatin:dje:0.1.0")`.
+Também dá para usar localmente: rode `./gradlew publishToMavenLocal` aqui, coloque `mavenLocal()` no seu projeto e declare `compileOnly("dev.ferronatin:dje:0.2.0")`.
 
 ```java
 public final class MeuPlugin extends JavaPlugin {
@@ -167,6 +167,16 @@ dje.bedrock().onlyBedrock(alternativa);  // só Bedrock vê
 - **Comando:** `/dje bedrock [status|pixels <modo>|colisao <modo>] [jogador]`.
 - **Limite importante:** o Geyser **não desenha BlockDisplay/ItemDisplay** no Bedrock. Para quem joga no Bedrock, use pixels, que o DBE desenha, ou dê uma alternativa com `onlyBedrock` e `isBedrock`.
 - **Convivência:** o DJE e o DE Studio podem rodar no mesmo servidor. Cada motor só mexe nas entidades da própria tag (`dje` / `destudio`).
+
+### Utilidades comuns (`dev.ferronatin.dje.util`)
+
+Coisas que todo plugin da agência repete:
+
+- **`Messages`:** mensagens em MiniMessage lidas do config (seção `mensagens:` com `prefixo`). Tem `send`, `sendLines` (lista de linhas), `title` e os placeholders `Messages.ph("nome", valor)`.
+- **`Selection` + `Region`:** seleção de área com `/x pos1` e `/x pos2`, mostrando o contorno com partículas. `Region` é uma caixa de blocos com `contains`, `blocks`, `center`, além de `save` e `load` no YAML.
+- **`Items`:** guarda itens como texto (Base64) sem perder encantos, nomes ou componentes. É o que a lápide usa.
+- **`DisplayGroup.partCenter(part)` / `worldPoint(local)`:** mostram onde cada peça está no mundo depois de animar. Servem para dropar itens onde a árvore caiu ou recolocar blocos onde a ponte parou.
+- **`dje.tempBlock(bloco, temporário, original, ticks, aoVoltar)`:** informa o bloco original, útil dentro do `BlockBreakEvent`, quando no mundo já só tem ar. `tempBlocks().restoreWhere(...)` e `countWhere(...)` devolvem ou contam os blocos temporários de uma área.
 
 ### Tarefas: `dje.later / dje.timer`
 

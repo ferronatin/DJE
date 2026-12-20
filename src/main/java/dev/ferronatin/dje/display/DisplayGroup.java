@@ -117,6 +117,23 @@ public final class DisplayGroup {
         return false;
     }
 
+    // ----------------------------------------------------------------- pontos
+
+    /** Onde um ponto do grupo (coordenadas locais) está no mundo, com a pose atual. */
+    public Location worldPoint(org.joml.Vector3f local) {
+        org.joml.Vector3f v = pose.toMatrix().transformPosition(new org.joml.Vector3f(local));
+        return origin.clone().add(v.x, v.y, v.z);
+    }
+
+    /**
+     * Centro de uma parte no mundo, com a pose atual. Para blocos capturados é o
+     * lugar onde o bloco "caiu" (útil para dropar itens ou recolocar blocos).
+     */
+    public Location partCenter(Part part) {
+        org.joml.Vector3f c = part.local().transformPosition(new org.joml.Vector3f(0.5f, 0.5f, 0.5f));
+        return worldPoint(c);
+    }
+
     // -------------------------------------------------------------- movimento
 
     public Pose pose() {

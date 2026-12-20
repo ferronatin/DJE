@@ -189,6 +189,12 @@ public final class DJEContext {
         dje.tempBlocks().set(name, block, temporary, ticks, onRestore);
     }
 
+    /** Igual, informando o bloco original (ex.: o minério que acabou de ser quebrado). */
+    public void tempBlock(Block block, BlockData temporary, BlockData original, long ticks, Consumer<Block> onRestore) {
+        ensureOpen();
+        dje.tempBlocks().set(name, block, temporary, original, ticks, onRestore);
+    }
+
     public TempBlocks tempBlocks() { return dje.tempBlocks(); }
 
     // ================================================================= câmera
